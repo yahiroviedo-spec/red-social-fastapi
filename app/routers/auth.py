@@ -13,7 +13,6 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 
 @router.post("/register", response_model=UserMe, status_code=201)
-
 def register(data: UserCreate, db: SessionDep):
     existing = db.exec(select(User).where(User.username == data.username)).first()
     if existing:
@@ -31,3 +30,7 @@ def login(form: Annotated[OAuth2PasswordRequestForm, Depends()], db: SessionDep)
     if not user or not verify_password(form.password, user.hashed_password):
         raise credentials_error()
     return Token(access_token=create_access_token(user.id))
+
+@router.get("/me", response_model=UserMe)
+def read_me(current_user: CurrentUser):
+    return current_user
